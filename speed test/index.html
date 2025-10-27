@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Speed tester</title>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Internet Speed Tester</h1>
+      <button id="startTest">Start Test</button>
+
+      <div id="results">
+        <p>Download Speed: <span id="downloadSpeed">--</span> Mbps</p>
+        <p>Upload Speed: <span id="uploadSpeed">--</span> Mbps</p>
+        <p>Total Speed: <span id="totalSpeed">--</span> Mbps</p>
+        <p>Ping: <span id="ping">--</span> ms</p>
+      </div>
+    </div>
+
+    <script>
+      document
+        .getElementById("startTest")
+        .addEventListener("click", async () => {
+          const btn = document.getElementById("startTest");
+          btn.disabled = true;
+          btn.textContent = "Testing...";
+          try {
+            const res = await fetch("/speedtest");
+            if (!res.ok) throw new Error("Network response was not ok");
+            const data = await res.json();
+            document.getElementById("downloadSpeed").textContent =
+              data.download_speed_mbps.toFixed(2);
+            document.getElementById("uploadSpeed").textContent =
+              data.upload_speed_mbps.toFixed(2);
+            document.getElementById("totalSpeed").textContent =
+              data.total_speed_mbps.toFixed(2);
+            if (data.ping !== undefined) {
+              document.getElementById("ping").textContent =
+                data.ping.toFixed(2);
+            }
+          } catch (err) {
+            console.error(err);
+            alert("Error running speed test. See console for details.");
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Start Test";
+          }
+        });
+    </script>
+  </body>
+</html>
